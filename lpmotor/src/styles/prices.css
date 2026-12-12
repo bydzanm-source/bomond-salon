@@ -266,13 +266,13 @@
 
 @media (max-width: 1050px) {
   .prices-tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 
 @media (max-width: 640px) {
   .prices-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
   .prices-tabs .prices-tab:last-child {
@@ -280,22 +280,22 @@
   }
 
   .prices-panel-heading {
-    margin-bottom: 16px;
+    margin-bottom: 16px !important;
   }
 
   .prices-table th,
   .prices-table td {
-    padding: 8px 5px;
-    font-size: 12px;
-    line-height: 1.4;
+    padding: 8px 5px !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
   }
 
   .prices-rates {
-    gap: 3px 8px;
+    gap: 3px 8px !important;
   }
 
   .prices-photos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
   .prices-booking {
@@ -303,11 +303,14 @@
   }
 }
 
-html[data-theme="dark"] .prices-price {
-  --prices-bg: #211917;
-  --prices-plum: #efbf96;
-  --prices-paper: #30241f;
-  --prices-muted: #c1afa0;
-  --prices-on-plum: #2b1b19;
-  color-scheme: dark;
+/* LPmotor prefixes top-level rules with the section ID. The theme is on <html>. */
+@media (min-width: 0px) {
+  html[data-theme="dark"] .prices-price {
+    --prices-bg: #211917 !important;
+    --prices-plum: #efbf96 !important;
+    --prices-paper: #30241f !important;
+    --prices-muted: #c1afa0 !important;
+    --prices-on-plum: #2b1b19;
+    color-scheme: dark;
+  }
 }
