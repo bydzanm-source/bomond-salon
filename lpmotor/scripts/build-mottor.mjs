@@ -57,7 +57,7 @@ const client = await build({
   },
 });
 const bundled = client[0].output.find((file) => file.type === "chunk")?.code;
-const script = bundled
+const minifiedScript = bundled
   ? (
       await transformWithEsbuild(bundled, "mottor.bundle.js", {
         loader: "js",
@@ -65,6 +65,8 @@ const script = bundled
       })
     ).code
   : "";
+// LPmotor's deferred loader also rewrites literal script tags inside React's code.
+const script = minifiedScript.replaceAll("<script", "\\x3cscript");
 if (!script || /<\/script/i.test(script) || /(^|\n)export\s/.test(script)) {
   throw new Error("The section script must be valid as a classic script.");
 }
@@ -115,7 +117,12 @@ const sharedCss = (
     },
   )
 ).code;
-const pageHead = headScripts + "<style>" + sharedCss + "</style>";
+// LPmotor defers other scripts. Theme and Telegram detection must run before hydration.
+const pageHead =
+  headScripts.replaceAll("<script>", '<script class="skip-deferjs">') +
+  "<style>" +
+  sharedCss +
+  "</style>";
 if (pageHead.length > 4000)
   throw new Error("LPmotor site head exceeds its limit.");
 
