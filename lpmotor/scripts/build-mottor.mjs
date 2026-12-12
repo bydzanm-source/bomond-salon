@@ -106,7 +106,8 @@ if (!headScripts)
 // LPmotor nests section rules under a block ID, so theme variables belong in the site head.
 const sharedCss = (
   await transformWithEsbuild(
-    useBomondFonts(fonts + tokens + ambientTokens),
+    useBomondFonts(fonts + tokens + ambientTokens) +
+      "@media(max-width:369px){body,#site_wrapper1{min-width:0}.blk_section_inner{max-width:100%}}",
     "shared.css",
     {
       loader: "css",

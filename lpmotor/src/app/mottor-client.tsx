@@ -5,13 +5,13 @@ import {
 } from "../integrations/sectionRuntime";
 import type { SectionRuntime } from "../integrations/sectionRuntime";
 import { MottorSite } from "./MottorSite";
-import { sections } from "./sections";
+import { interactiveSections } from "./sections";
 
 declare const sectionJs: SectionRuntime;
 
 setSectionRuntime(sectionJs);
 sectionJs.ready(() => {
-  for (const { name, Component } of sections) {
+  for (const { name, Component } of interactiveSections) {
     const root = document.querySelector<HTMLElement>(
       `[data-bomond-island="${name}"]`,
     );
