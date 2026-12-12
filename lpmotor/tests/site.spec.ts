@@ -124,6 +124,57 @@ test("navigation, price tabs, reviews, persistent theme and booking", async ({
   expect(errors).toEqual([]);
 });
 
+test("price tiers fit a narrow screen and galleries stay below the rates", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/#price-1", { waitUntil: "domcontentloaded" });
+  const section = page.locator("#price");
+  const panel = section.getByRole("tabpanel", { name: "Парикмахерский зал" });
+  const tiers = panel
+    .getByRole("table", { name: "Окрашивание" })
+    .getByRole("row", { name: /Один тон/ })
+    .getByRole("cell");
+  await expect(tiers.nth(0).getByRole("listitem")).toHaveText([
+    "3 700 ₽",
+    "4 500 ₽",
+    "5 300 ₽",
+    "6 500 ₽",
+  ]);
+  await expect(tiers.nth(1).getByRole("listitem")).toHaveText([
+    "4 700 ₽",
+    "5 700 ₽",
+    "6 800 ₽",
+    "7 700 ₽",
+  ]);
+  expect(
+    await panel
+      .getByRole("table")
+      .evaluateAll((tables) =>
+        tables.every((table) => table.scrollWidth <= table.clientWidth),
+      ),
+  ).toBe(true);
+
+  const gallery = panel.locator("details");
+  await expect(gallery).not.toHaveAttribute("open");
+  await panel.getByText("Примеры работ", { exact: true }).click();
+  await expect(gallery).toHaveAttribute("open", "");
+  const tab = section.getByRole("tab", { name: "Уход для волос" });
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  await expect(
+    section
+      .getByRole("tabpanel")
+      .getByRole("row", {
+        name: /Холодное восстановление/,
+      })
+      .getByRole("listitem"),
+  ).toHaveCount(4);
+  await expect(
+    section.getByRole("link", { name: "Записаться онлайн" }),
+  ).toHaveAttribute("href", studio.booking);
+});
+
 test("contacts show both courtyard approaches and open the interactive map", async ({
   page,
 }) => {

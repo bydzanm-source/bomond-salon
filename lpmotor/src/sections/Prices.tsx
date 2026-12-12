@@ -9,6 +9,12 @@ import "../styles/prices.css";
 
 const firstZone = priceZones[0].id;
 
+function formatRate(rate: string) {
+  return rate
+    .replace(/\d(?=(?:\d{3})+(?!\d))/g, "$&\u00a0")
+    .replace(/\s+₽$/, "\u00a0₽");
+}
+
 export function Prices() {
   const [activeZone, setActiveZone] = useState(firstZone);
   const [enhanced, setEnhanced] = useState(false);
@@ -65,15 +71,14 @@ export function Prices() {
     >
       <AmbientBackdrop className="prices-aurora" />
       <div className="prices-wrap">
-        <p className="prices-eyebrow">Прайс</p>
-        <h2 className="prices-title">Честная цена за безупречный результат</h2>
-        <p className="prices-lede">
-          Выберите зону процедур — ниже актуальный прайс-лист студии. Точную
-          стоимость мастер согласует на консультации в зависимости от длины и
-          структуры волос.
-        </p>
+        <div className="prices-heading">
+          <h2 className="prices-title">Услуги и цены</h2>
+          <p className="prices-lede">
+            Выберите категорию, чтобы посмотреть услуги и стоимость.
+          </p>
+        </div>
         <div
-          className="prices-tabs prices-reveal"
+          className="prices-tabs"
           role="tablist"
           aria-label="Категории прайса"
         >
@@ -98,7 +103,7 @@ export function Prices() {
             </button>
           ))}
         </div>
-        <div className="prices-panels prices-reveal">
+        <div className="prices-panels">
           {priceZones.map((zone) => (
             <div
               key={zone.id}
@@ -111,77 +116,103 @@ export function Prices() {
                   : "prices-panel"
               }
             >
-              <h3 className="prices-fallback-title">{zone.title}</h3>
-              <p className="prices-panel-intro">{zone.intro}</p>
-              <div className="prices-photos">
-                {zone.photos.map((photo) => (
-                  <figure className="prices-figure" key={photo.src}>
-                    <img
-                      className="prices-photo"
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading="lazy"
-                    />
-                    <figcaption className="prices-figcaption">
-                      {photo.caption}
-                    </figcaption>
-                  </figure>
-                ))}
+              <div className="prices-panel-heading">
+                <h3 className="prices-panel-title">{zone.title}</h3>
+                <p className="prices-panel-intro">{zone.intro}</p>
               </div>
               {zone.tables.map(({ title, columns, rows }: PriceTable) => (
-                <div key={title ?? zone.id}>
+                <div className="prices-group-block" key={title ?? zone.id}>
                   {title && <h4 className="prices-group">{title}</h4>}
-                  <div className="prices-table-wrap">
-                    <table className="prices-table">
-                      <thead>
-                        <tr>
-                          {columns.map((column) => (
-                            <th key={column} scope="col">
-                              {column}
-                            </th>
+                  <table
+                    className="prices-table"
+                    aria-label={title ?? zone.title}
+                  >
+                    <colgroup>
+                      <col className="prices-service-column" />
+                      {columns.slice(1).map((column) => (
+                        <col key={column} />
+                      ))}
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        {columns.map((column) => (
+                          <th key={column} scope="col">
+                            {column}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map(([service, ...rates]) => (
+                        <tr key={service}>
+                          <th scope="row">{service}</th>
+                          {rates.map((rate, index) => (
+                            <td key={columns[index + 1]}>
+                              {rate.includes("/") ? (
+                                <ul className="prices-rates" role="list">
+                                  {rate
+                                    .replace(/\s*₽$/, "")
+                                    .split("/")
+                                    .map((amount) => (
+                                      <li key={amount}>
+                                        {formatRate(amount + " ₽")}
+                                      </li>
+                                    ))}
+                                </ul>
+                              ) : (
+                                <span className="prices-amount">
+                                  {formatRate(rate)}
+                                </span>
+                              )}
+                            </td>
                           ))}
                         </tr>
-                      </thead>
-                      <tbody>
-                        {rows.map(([service, ...rates]) => (
-                          <tr key={service}>
-                            <td>{service}</td>
-                            {rates.map((rate, index) => (
-                              <td key={columns[index + 1]}>{rate}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               ))}
+              <details className="prices-gallery">
+                <summary>Примеры работ</summary>
+                <div className="prices-photos">
+                  {zone.photos.map((photo) => (
+                    <figure className="prices-figure" key={photo.src}>
+                      <img
+                        className="prices-photo"
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <figcaption>{photo.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </details>
             </div>
           ))}
         </div>
-        <p className="prices-note">
-          {
-            "Стоимость зависит от длины и структуры волос, а также от квалификации мастера. Актуальный полный прайс уточняйте у администратора — напишите нам в "
-          }
+        <div className="prices-footer">
+          <p className="prices-note">
+            {"Уточнить стоимость можно у администратора в "}
+            <a href={studio.whatsapp} target="_blank" rel="noopener">
+              WhatsApp
+            </a>
+            {" или "}
+            <a href={studio.telegramBooking} target="_blank" rel="noopener">
+              Telegram
+            </a>
+            .
+          </p>
           <a
-            className="prices-note-link"
-            href={studio.whatsapp}
+            className="prices-booking"
+            href={studio.booking}
             target="_blank"
             rel="noopener"
           >
-            WhatsApp
+            Записаться онлайн
           </a>
-          {" или "}
-          <a
-            className="prices-note-link"
-            href={studio.telegramBooking}
-            target="_blank"
-            rel="noopener"
-          >
-            Telegram
-          </a>
-          .
-        </p>
+        </div>
       </div>
     </section>
   );
