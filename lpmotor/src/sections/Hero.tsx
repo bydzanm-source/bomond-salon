@@ -1,3 +1,4 @@
+import portrait from "../assets/optimized/portrait-700.webp?inline";
 import { AmbientBackdrop } from "../shared/AmbientBackdrop";
 import { studio } from "../content/studio";
 import "../styles/hero.css";
@@ -42,9 +43,7 @@ export function Hero() {
         <div className="hero-media">
           <img
             className="hero-photo"
-            src="https://m-files.cdn1.cc/lpfile/9/b/2/9b228f61293b1099d8585e582e475b7f.webp"
-            srcSet="https://m-files.cdn1.cc/lpfile/9/3/a/93a906fb310f5fbe45734553dfcb1848.webp 420w, https://m-files.cdn1.cc/lpfile/9/b/2/9b228f61293b1099d8585e582e475b7f.webp 700w"
-            sizes="(max-width: 480px) calc(100vw - 40px), 460px"
+            src={portrait}
             alt="Татьяна Буева, главный мастер-колорист Bomond"
             width={700}
             height={987}

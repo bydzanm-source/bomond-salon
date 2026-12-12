@@ -1,41 +1,11 @@
 import { AmbientBackdrop } from "../shared/AmbientBackdrop";
+import {
+  decemberOffers,
+  januaryOffer,
+  promotionBooking,
+} from "../content/promotions";
 import { studio } from "../content/studio";
 import "../styles/promotions.css";
-
-const novemberOffers = [
-  {
-    title: "Ампульное восстановление волос",
-    benefit: "В подарок",
-    detail: "При окрашивании у Лины или Алёны.",
-    photo:
-      "https://m-files.cdn1.cc/lpfile/5/e/6/5e699ebd180f11d0f6da23e1dc82e618/-/crop/36x205x120x122/f.jpg",
-    alt: "Мастер наносит ампульный уход на пряди волос",
-  },
-  {
-    title: "Ботокс для волос",
-    benefit: "−15%",
-    detail: "У Кристины",
-    photo:
-      "https://m-files.cdn1.cc/lpfile/e/d/9/ed9b697868a1ec937ea44003db9a2d55.jpeg",
-    alt: "Гладкие светлые волосы после ботокса",
-  },
-  {
-    title: "Наращивание ресниц",
-    benefit: "−10%",
-    detail: null,
-    photo:
-      "https://m-files.cdn1.cc/lpfile/3/d/3/3d3220c821361eb074c6930fd3efe43d.jpeg",
-    alt: "Крупный план классического наращивания ресниц",
-  },
-  {
-    title: "Мужские стрижки",
-    benefit: "−10%",
-    detail: "У Марии",
-    photo:
-      "https://m-files.cdn1.cc/lpfile/5/e/6/5e699ebd180f11d0f6da23e1dc82e618/-/crop/250x593x166x166/f.jpg",
-    alt: "Мастер стрижёт короткие мужские волосы ножницами",
-  },
-] as const;
 
 export function Promotions() {
   return (
@@ -44,30 +14,36 @@ export function Promotions() {
       <div className="promotions-wrap">
         <div className="promotions-featured">
           <p className="promotions-period">
-            <time dateTime="2026-11-30">До 30 ноября включительно</time>
+            <time dateTime="2026-12-31">До 31 декабря включительно</time>
           </p>
-          <h2 className="promotions-title">Ноябрь в Bomond</h2>
+          <h2 className="promotions-title">Декабрь в Bomond</h2>
 
           <ul className="promotions-offers" role="list">
-            {novemberOffers.map(
-              ({ title, benefit, detail, photo, alt }, index) => (
+            {decemberOffers.map(
+              ({ title, benefit, previousPrice, detail, photo, alt }) => (
                 <li
                   className={
-                    index === 0
-                      ? "promotions-offer promotions-offer--gift"
+                    previousPrice
+                      ? "promotions-offer promotions-offer--highlight"
                       : "promotions-offer"
                   }
                   key={title}
                 >
                   <div className="promotions-offer-media">
-                    <img src={photo} alt={alt} loading="lazy" />
+                    <img
+                      src={photo}
+                      alt={alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <div className="promotions-offer-copy">
-                    <p className="promotions-offer-value">{benefit}</p>
+                    <p className="promotions-offer-value">
+                      <span>{benefit}</span>
+                      {previousPrice && <del>{previousPrice}</del>}
+                    </p>
                     <h3>{title}</h3>
-                    {detail && (
-                      <p className="promotions-offer-detail">{detail}</p>
-                    )}
+                    <p className="promotions-offer-detail">{detail}</p>
                   </div>
                 </li>
               ),
@@ -76,7 +52,7 @@ export function Promotions() {
 
           <div className="promotions-actions">
             <a
-              href="https://dikidi.net/500351"
+              href={promotionBooking}
               target="_blank"
               rel="noopener"
               className="promotions-btn promotions-btn--primary"
@@ -84,13 +60,57 @@ export function Promotions() {
               Записаться по акции
             </a>
             <a
-              href="https://t.me/bomondblh/422"
+              href="https://t.me/bomondblh/440"
               target="_blank"
               rel="noopener"
               className="promotions-offer-source"
             >
-              Акция в Telegram
+              Декабрьские акции в Telegram
             </a>
+          </div>
+        </div>
+
+        <div className="promotions-january">
+          <img
+            className="promotions-envelope-photo"
+            src={januaryOffer.photo}
+            alt="Красные новогодние конверты в студии Bomond"
+            width={180}
+            height={320}
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="promotions-january-copy">
+            <p className="promotions-period">
+              <time dateTime="2027-01">Январь 2027</time>
+            </p>
+            <h2 className="promotions-title">Новогодние конверты</h2>
+            <p className="promotions-january-intro">
+              В конвертах — скидки на услуги и уходовая косметика для волос.
+            </p>
+            <ul className="promotions-january-terms">
+              {januaryOffer.conditions.map((condition) => (
+                <li key={condition}>{condition}</li>
+              ))}
+            </ul>
+            <div className="promotions-actions">
+              <a
+                href={promotionBooking}
+                target="_blank"
+                rel="noopener"
+                className="promotions-btn promotions-btn--primary"
+              >
+                Записаться на январь
+              </a>
+              <a
+                href={januaryOffer.source}
+                target="_blank"
+                rel="noopener"
+                className="promotions-offer-source"
+              >
+                Январская акция в Telegram
+              </a>
+            </div>
           </div>
         </div>
 

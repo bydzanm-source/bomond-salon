@@ -188,7 +188,7 @@
   border-radius: 14px;
   background: #2b1c2a;
 }
-.promotions-offer--gift {
+.promotions-offer--highlight {
   border-color: #d6a775;
   background: #fff1dd;
   color: #392230;
@@ -213,17 +213,27 @@
   padding: clamp(14px, 2vw, 24px);
 }
 .promotions-offer-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
   margin: 0 0 7px;
   color: #f4cb93;
   font:
-    600 33px / 0.95 "EB Garamond",
-    serif;
+    700 12px / 1.25 "Manrope",
+    sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.promotions-offer--gift .promotions-offer-value {
+.promotions-offer--highlight .promotions-offer-value {
+  color: #632f32;
+  font:
+    600 clamp(25px, 3vw, 36px) / 1 "EB Garamond",
+    serif;
+}
+.promotions-offer-value del {
   color: #774633;
   font:
-    800 13px / 1.15 "Manrope",
+    600 13px / 1.15 "Manrope",
     sans-serif;
 }
 .promotions-offer h3 {
@@ -255,6 +265,65 @@
 }
 .promotions-offer-source:hover {
   color: #f4cb93;
+}
+.promotions-january {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: clamp(20px, 5vw, 64px);
+  align-items: center;
+  margin-bottom: 32px;
+  padding: clamp(22px, 4vw, 54px);
+  border: 1px solid #d6a775;
+  border-radius: 24px;
+  background: #fff1dd;
+  color: #392230;
+  font-family: "Manrope", sans-serif;
+}
+.promotions-envelope-photo {
+  display: block;
+  width: min(100%, 180px);
+  height: auto;
+  justify-self: center;
+  border: 1px solid #ad7069;
+  border-radius: 100px 100px 16px 16px;
+}
+.promotions-january .promotions-period,
+.promotions-january .promotions-offer-source {
+  color: #78383c;
+}
+.promotions-january .promotions-offer-source:hover {
+  color: #4a2440;
+}
+.promotions-january .promotions-title {
+  margin-bottom: 12px;
+  font-size: clamp(37px, 5.2vw, 64px);
+}
+.promotions-january-intro {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.promotions-january-terms {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 20px;
+  padding-inline-start: 1.2em;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.promotions-january-terms li::marker {
+  color: #922f3b;
+}
+@media (max-width: 600px) {
+  .promotions-january {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .promotions-envelope-photo {
+    width: 116px;
+    height: 145px;
+    object-fit: cover;
+    justify-self: start;
+  }
 }
 .promotions-referral {
   background: var(--promotions-panel);
@@ -506,6 +575,10 @@
   transform: scale(1.05);
 }
 @media (prefers-reduced-motion: reduce) {
+  .promotions-btn,
+  .promotions-btn::after {
+    transition: none;
+  }
   .promotions-ref-ring,
   .promotions-ref-photo,
   .promotions-qr-img {
@@ -527,7 +600,8 @@
   }
 }
 @media (max-width: 900px) {
-  .promotions-featured {
+  .promotions-featured,
+  .promotions-january {
     margin-bottom: 24px;
   }
   .promotions-referral {

@@ -46,6 +46,7 @@ test("navigation, price tabs, reviews, persistent theme and booking", async ({
   const portrait = page.locator(".hero-photo");
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveAttribute("fetchpriority", "high");
+  await expect(portrait).toHaveAttribute("src", /^data:image\/webp;base64,/);
   await expect(page.locator(".header-header")).toHaveCSS(
     "background-color",
     "rgb(250, 246, 241)",
@@ -177,42 +178,42 @@ test("Telegram Mini App uses the Telegram bridge for booking", async ({
   );
 });
 
-test("November promotion shows the terms and keeps the referral offer", async ({
+test("winter promotions show the published terms and keep the referral offer", async ({
   page,
 }) => {
   await page.goto("/#promo", { waitUntil: "domcontentloaded" });
   const promo = page.locator("#promo");
   await expect(
-    promo.getByRole("heading", { name: "Ноябрь в Bomond" }),
+    promo.getByRole("heading", { name: "Декабрь в Bomond" }),
   ).toBeVisible();
-  await expect(promo.getByText("До 30 ноября включительно")).toBeVisible();
+  await expect(promo.getByText("До 31 декабря включительно")).toBeVisible();
   const cards = promo.locator(".promotions-offers").getByRole("listitem");
   await expect(cards).toHaveCount(4);
   const photos = new Set<string>();
   for (const [title, benefit, detail, alt] of [
     [
-      "Ампульное восстановление волос",
-      "В подарок",
-      "При окрашивании у Лины или Алёны.",
-      "Мастер наносит ампульный уход на пряди волос",
+      "Праздничный образ",
+      "6 800 ₽",
+      "Скидка 20% на укладку при записи на праздничный образ.",
+      "Праздничная укладка со светлыми волнами",
     ],
     [
-      "Ботокс для волос",
-      "−15%",
-      "У Кристины",
-      "Гладкие светлые волосы после ботокса",
+      "Мини-маска ТаБу в подарок",
+      "Сложное окрашивание",
+      "При записи на сложное окрашивание к Марии.",
+      "Мини-маска ТаБу для волос",
     ],
     [
-      "Наращивание ресниц",
-      "−10%",
-      "",
-      "Крупный план классического наращивания ресниц",
+      "Коррекция бровей бесплатно",
+      "Брови и ресницы",
+      "При записи на ламинирование ресниц.",
+      "Мастер корректирует форму бровей пинцетом",
     ],
     [
-      "Мужские стрижки",
-      "−10%",
-      "У Марии",
-      "Мастер стрижёт короткие мужские волосы ножницами",
+      "Бонус к холодному восстановлению",
+      "Уход для волос",
+      "У Полины на выбор в подарок трихологическое исследование или пилинг кожи головы.",
+      "Прибор и средства для ухода за кожей головы",
     ],
   ]) {
     const card = cards.filter({
@@ -237,9 +238,33 @@ test("November promotion shows the terms and keeps the referral offer", async ({
     promo.getByRole("link", { name: "Записаться по акции" }),
   ).toHaveAttribute("href", "https://dikidi.net/500351");
   await expect(
-    promo.getByRole("link", { name: "Акция в Telegram" }),
-  ).toHaveAttribute("href", "https://t.me/bomondblh/422");
-  await expect(promo).not.toContainText(/сентябр/i);
+    promo.getByRole("link", { name: "Декабрьские акции в Telegram" }),
+  ).toHaveAttribute("href", "https://t.me/bomondblh/440");
+  await expect(promo.locator("del")).toHaveText("7 500 ₽");
+  const january = promo.locator(".promotions-january");
+  await expect(january.getByRole("heading")).toHaveText("Новогодние конверты");
+  await expect(january.locator("time")).toHaveAttribute("datetime", "2027-01");
+  await expect(january.getByRole("listitem")).toHaveText([
+    "Скидка действует при посещении в январе.",
+    "Бонус применяется к текущему визиту.",
+    "Подарки и скидки не суммируются с другими акциями.",
+    "Скидка не действует у топ-мастера.",
+  ]);
+  const envelopes = january.getByRole("img", { name: /красные новогодние/iu });
+  await envelopes.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      envelopes.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  expect(photos.has((await envelopes.getAttribute("src")) ?? "")).toBe(false);
+  await expect(
+    january.getByRole("link", { name: "Записаться на январь" }),
+  ).toHaveAttribute("href", "https://dikidi.net/500351");
+  await expect(
+    january.getByRole("link", { name: "Январская акция в Telegram" }),
+  ).toHaveAttribute("href", "https://t.me/bomondblh/446");
+  await expect(promo).not.toContainText(/сентябр|ноябр/i);
   await expect(
     page
       .locator("#referral")
